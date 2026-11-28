@@ -803,12 +803,11 @@ myBike
 5. Line Chart for real time changes of Bikes availablity
 ```
 myBike
-| summarize arg_max(ingestion_time(), No_Bikes) 
-    by BikepointID, Time = bin(ingestion_time(), 1m)
+| summarize arg_max(ingestion_time(), No_Bikes) by BikepointID, Time = bin(ingestion_time(), 5s)
 | summarize TotalBikes = sum(No_Bikes) by Time
 | order by Time asc
-
-my_table
+--------------
+myBike
 | summarize TotalBikes = sum(No_Bikes) by IngestionTime = bin(ingestion_time(), 5s)
 | order by IngestionTime asc
 ```
