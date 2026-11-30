@@ -2,16 +2,15 @@
 1. Check existing Resources: Azure > All Resources 
 2. Cost: Azure >search"Cost Management" >Reporting+Analysis > CostAnalysis > ResourceGroup
 
-## User
-- Azure → Entra ID → Users → New user → Create user `test`.
-- Azure → Entra ID → Groups → New group → Create group `test_group`.
+## User and Groups
+- Entra ID → Users → New user → Create user `test`.
+- Entra ID → Groups → New group → Create group `test_group`.
 - open `test_group` → Members → Add user `test`
-
+ 
 ## Resouce Group 
-- resounce Group = Users + Users Group + Role(PreCreated)
-- Logical grouping 
+- Add Roles and users/ Usergroup 
 - Deleting resouce groups deletes all resources
-- Azure  >Resource Group > Create `test_resource_group` → Region: `South India`
+- Resource Group > Create `test_resource_group` → Region: `South India`
 
 ## Access Management
 ### Managed Identity 
