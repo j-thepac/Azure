@@ -145,20 +145,18 @@ Pre- Req
 11. Add filter based on Country : View Tab > Filter sales <5000000
 12. Drill up and Drill down : Data already has drills eg: Year>Month>Day
 
-### Activity 3 : Streaming 
-#### 3.1: Streaming BikeShare Activator
-1. Workspace > New Item > Activator > Sample 
-
-### 3.2: Streaming BikeShare End to End
+### Activity 3 : Streaming : Streaming S&P 500
 - Design : Src > EventStream > A. Destination (Save Original)
   									 > B. Transformation > Filter > Destination
   
 1. S&p 500  Test KQL
 ```
 company
-| summarize arg_max(ingestion_time(), *) by Ticker, bin(Timestamp, 1h)
-| project Timestamp, Ticker, High, Low
-| order by Timestamp asc
+| where Ticker == "PEAK"
+| extend IngestTime = ingestion_time()
+| summarize arg_max(IngestTime, *) by bin(IngestTime, 1m)
+| project IngestTime, High, Low, Volume
+| render timechart
 ```
 
 ### Activity 4: CI/CD
