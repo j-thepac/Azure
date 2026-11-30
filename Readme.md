@@ -16,7 +16,7 @@
 ## Access Management
 ### Managed Identity 
 - Feature Available  to services within Azure
-- All users having access to A can access B . ie., Assign a Managed Identity to Resource A.Grant that identity permissions on Resource B through RBAC.
+- All users having access to A can access B . ie., Assign a Managed Identity to Resource A. Grant that identity permissions on Resource B through RBAC.
 - Eg: For Azure Function : Azure > Azure Function App > Select Function > Setting > Identity 
 - Types : System-assigned , User-assigned
 - **System-assigned**: 
@@ -34,12 +34,8 @@
         - Function App > Settings > Identity > User assigned > add > "uaidentity"
           
 ### Service Principle 
--  Applications should have their own identity to access other app 
-- Eg Azure Fn + Blob :
-    - Azure > Microsoft Entra ID > App registrations> New registration "testreg"
-    - Click on Manage > Certificates and Secrets > New Secret > Copy Value
-    - Blob Storage > IAM > Add Role Assignment > Storage Contributor > Next > Member> "testreg" > Save 
-    - Azure Functions > Select Fn > Settings > Env Variables > Add TENANT_ID,CLIENT_ID,CLIENT_SECRET(copied value) , STORAGE_ACCOUNT
+-  Used by applications ouside of Azure
+-  Need client_secret and tenant_id of Azure Service to connect 
 
 ```
 az login
