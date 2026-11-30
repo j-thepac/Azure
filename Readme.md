@@ -6,7 +6,7 @@
 - Entra ID → Users → New user → Create user `test`.
 - Entra ID → Groups → New group → Create group `test_group`.
 - open `test_group` → Members → Add user `test`
- 
+- For AWS :  Users → Add user / Groups > Polices (permissions) 
 ## Resouce Group 
 - Add Roles and users/ Usergroup 
 - Deleting resouce groups deletes all resources
