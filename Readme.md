@@ -34,9 +34,11 @@
         - Function App > Settings > Identity > User assigned > add > "uaidentity"
           
 ### Service Principle 
--  Used by applications ouside of Azure
--  Need client_secret and tenant_id of Azure Service to connect 
+-  Used by applications outside of Azure
+-  Uses client_secret and tenant_id to access ie., register service and generate secret and share it 
 
+
+**CLI**
 ```
 az login
 az account list
