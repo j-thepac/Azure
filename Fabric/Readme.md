@@ -748,7 +748,7 @@ New_Bike
    - Run Code and see the result in event stream
    - Add Transform > Expand (explode rows) > Manage Fields(col  transformation) >GroupBY >Destination (EventHOuse)
 SAP , Catalog  , etc., 
-   - To make 
+   - 
 
 ## Activity :
 1. Basic Bike Sampel DataSet : EventStream > Eventhouse
@@ -810,4 +810,19 @@ myBike
 myBike
 | summarize TotalBikes = sum(No_Bikes) by IngestionTime = bin(ingestion_time(), 5s)
 | order by IngestionTime asc
+```
+
+
+```
+company
+| summarize TotalCompanies = dcount(Ticker)
+
+company
+| distinct Ticker
+| order by Ticker asc
+
+company 
+| summarize  arg_max(ingestion_time(),*) by Ticker
+| project Ticker, High, Low
+
 ```
