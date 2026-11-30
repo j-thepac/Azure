@@ -10,7 +10,8 @@
 ## Resouce Group 
 - Add Roles and users/ Usergroup 
 - Deleting resouce groups deletes all resources
-- Resource Group > Create `test_resource_group` → Region: `South India`
+- Resource Group > Create  > Name and Save
+- Open above RG > AIM  > Add Roles , Users /userGroups
 
 ## Access Management
 ### Managed Identity 
