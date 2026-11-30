@@ -153,17 +153,13 @@ Pre- Req
 - Design : Src > EventStream > A. Destination (Save Original)
   									 > B. Transformation > Filter > Destination
   
-1. Fabric > NewWorspace > Select Fabric Trail > "Test" create
-2. Add Item > Event Stream "Test" > Add sample >Bike > Add
-3. Once add it is in Edit mode and User can preview the Data
-4. Add ManageFields > select current_ts , BikeID, no_Bikes, No_Empty_docks
-5. Add Filter > No_Bikes =0
-6. Add Destination > EventHouse > Create New EventHouse , default DB and create new table
-7. Add one more Destination (Eventhouse) direclty from source
-8. save
-9. Publich to Live Mode
-10. Open EventHouse > DB> Table and notice Data increasing
-11. To stop : Publish Eventstream > Deactivate
+1. S&p 500  Test KQL
+```
+company
+| summarize arg_max(ingestion_time(), *) by Ticker, bin(Timestamp, 1h)
+| project Timestamp, Ticker, High, Low
+| order by Timestamp asc
+```
 
 ### Activity 4: CI/CD
 #### CI
@@ -825,4 +821,8 @@ company
 | summarize  arg_max(ingestion_time(),*) by Ticker
 | project Ticker, High, Low
 
+company
+| summarize arg_max(ingestion_time(), *) by Ticker, bin(Timestamp, 1h)
+| project Timestamp, Ticker, High, Low
+| order by Timestamp asc
 ```
