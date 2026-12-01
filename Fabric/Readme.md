@@ -150,7 +150,11 @@ Pre- Req
   									 > B. Transformation > Filter > Destination
   
 1. S&p 500  Test KQL
+   
 ```
+company
+| summarize TotalCompanies = count(Ticker) by Ticker
+
 company
 | where Ticker == "PEAK"
 | extend IngestTime = ingestion_time()
