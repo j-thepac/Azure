@@ -756,6 +756,9 @@ myBike
 | count
 
 myBike
+| distinct BikepointID
+
+myBike
 | take 100
 
 myBike
