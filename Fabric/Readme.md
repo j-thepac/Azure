@@ -669,7 +669,7 @@ New event at 10:06 → Calculate 10:01–10:06
   - Dashboard
   - 
 ### KQL : Kusto Query Language
-1. | symbol passes the result of one operation to the next, forming a query pipeline.
+1. | (pipe) passes the result of the previous line to the next .
 2. Case Sensitive
 3. Sort default desc
 4. Kusto Charts and Python notebook charts . Both are primarily for data exploration and analysis
