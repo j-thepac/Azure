@@ -150,8 +150,23 @@ Pre- Req
   									 > B. Transformation > Filter > Destination
   
 1. S&p 500  Test KQL
-   
 ```
+company
+| summarize TotalCompanies = dcount(Ticker)
+
+company
+| distinct Ticker
+| order by Ticker asc
+
+company 
+| summarize  arg_max(ingestion_time(),*) by Ticker
+| project Ticker, High, Low
+
+company
+| summarize arg_max(ingestion_time(), *) by Ticker, bin(Timestamp, 1h)
+| project Timestamp, Ticker, High, Low
+| order by Timestamp asc
+
 company
 | summarize TotalCompanies = count(Ticker) by Ticker
 
@@ -162,6 +177,36 @@ company
 | project IngestTime, High, Low, Volume
 | render timechart
 ```
+
+2.Bike
+1. Basic Bike Sampel DataSet : EventStream > Eventhouse
+2. Validate Records in KQL
+3. Find Total bikes on Road , All empty docks 
+```
+myBike
+| count
+
+myBike
+| distinct BikepointID
+
+myBike
+| take 100
+
+myBike
+| extend IsValid = isnotempty(BikepointID)
+| summarize  TotalRecords = count(), ValidRecords = countif(IsValid), InvalidRecords = countif(not(IsValid))
+
+myBike
+| summarize arg_max(ingestion_time(), *) by BikepointID
+| project BikepointID, No_Bikes, No_Empty_Docks
+
+myBike
+| summarize arg_max(ingestion_time() , *) by BikepointID
+| summarize  onRoad = sum(No_Bikes)
+            empty = sum(No_Empty_Docks)
+
+```
+
 
 ### Activity 4: CI/CD
 #### CI
@@ -746,82 +791,5 @@ New_Bike
    - Run Code and see the result in event stream
    - Add Transform > Expand (explode rows) > Manage Fields(col  transformation) >GroupBY >Destination (EventHOuse)
 SAP , Catalog  , etc., 
-   - 
+     
 
-## Activity :
-1. Basic Bike Sampel DataSet : EventStream > Eventhouse
-2. Validate Records in KQL
-```
-myBike
-| count
-
-myBike
-| distinct BikepointID
-
-myBike
-| take 100
-
-myBike
-| extend IsValid =
-    isnotempty(BikepointID)
-    and isnotnull(Latitude) and Latitude between (-90 .. 90)
-    and isnotnull(Longitude) and Longitude between (-180 .. 180)
-    and No_Bikes >= 0
-    and No_Empty_Docks >= 0
-| summarize
-    TotalRecords = count(),
-    ValidRecords = countif(IsValid),
-    InvalidRecords = countif(not(IsValid))
-| extend QualityPercentage =
-    round(100.0 * ValidRecords / TotalRecords, 2)
-```
-
-3. Create Dashboard with Following KPI .
-   - TotalStations
-   - TotalBikes
-   - EmptyDocks
-   - ZeroBikeStations
-   - FullStations
-   - LowAvailability
-```
-myBike
-| summarize arg_max(ingestion_time(), *) by BikepointID
-| project BikepointID, No_Bikes, No_Empty_Docks
-```
-4. Create a Bar Gaph:  Bikes vs Neighbourhood
-```
-myBike
-| summarize arg_max(ingestion_time(), *) by BikepointID
-| summarize TotalBikes = sum(No_Bikes) by Neighbourhood
-| order by TotalBikes desc
-```
-5. Line Chart for real time changes of Bikes availablity
-```
-myBike
-| summarize arg_max(ingestion_time(), No_Bikes) by BikepointID, Time = bin(ingestion_time(), 5s)
-| summarize TotalBikes = sum(No_Bikes) by Time
-| order by Time asc
---------------
-myBike
-| summarize TotalBikes = sum(No_Bikes) by IngestionTime = bin(ingestion_time(), 5s)
-| order by IngestionTime asc
-```
-
-
-```
-company
-| summarize TotalCompanies = dcount(Ticker)
-
-company
-| distinct Ticker
-| order by Ticker asc
-
-company 
-| summarize  arg_max(ingestion_time(),*) by Ticker
-| project Ticker, High, Low
-
-company
-| summarize arg_max(ingestion_time(), *) by Ticker, bin(Timestamp, 1h)
-| project Timestamp, Ticker, High, Low
-| order by Timestamp asc
-```
