@@ -786,13 +786,7 @@ myBike
 ```
 myBike
 | summarize arg_max(ingestion_time(), *) by BikepointID
-| summarize
-    TotalStations = count(),
-    TotalBikes = sum(No_Bikes),
-    EmptyDocks = sum(No_Empty_Docks),
-    ZeroBikeStations = countif(No_Bikes == 0),
-    FullStations = countif(No_Empty_Docks == 0),
-    LowAvailability = countif(No_Bikes <= 2)
+| project BikepointID, No_Bikes, No_Empty_Docks
 ```
 4. Create a Bar Gaph:  Bikes vs Neighbourhood
 ```
