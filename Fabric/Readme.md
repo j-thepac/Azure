@@ -175,6 +175,10 @@ company
 | where Ticker == "AIG"
 | summarize arg_max(ingestion_time(), *)
 
+SP
+| where Ticker == "HON"
+| project Time = ingestion_time(), Low
+| order by Time asc
 ```
 
 2.Bike
