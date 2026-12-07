@@ -152,7 +152,8 @@ Pre- Req
 1. S&p 500  Test KQL
 ```
 company
-| summarize TotalCompanies = dcount(Ticker)
+| distinct Ticker
+| count
 
 company
 | distinct Ticker
