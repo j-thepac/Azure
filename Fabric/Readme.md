@@ -171,10 +171,9 @@ company
 company
 | summarize TotalCompanies = count(Ticker) by Ticker
 
-
-SP
-| summarize arg_max(ingestion_time(), *) by Ticker, bin(ingestion_time(), 1m)
-| where Ticker == "PEAK"
+company
+| where Ticker == "AIG"
+| summarize arg_max(ingestion_time(), *)
 
 ```
 
