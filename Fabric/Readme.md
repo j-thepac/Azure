@@ -171,12 +171,11 @@ company
 company
 | summarize TotalCompanies = count(Ticker) by Ticker
 
-company
+
+SP
+| summarize arg_max(ingestion_time(), *) by Ticker, bin(ingestion_time(), 1m)
 | where Ticker == "PEAK"
-| extend IngestTime = ingestion_time()
-| summarize arg_max(IngestTime, *) by bin(IngestTime, 1m)
-| project IngestTime, High, Low, Volume
-| render timechart
+
 ```
 
 2.Bike
