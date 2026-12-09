@@ -72,10 +72,15 @@ dateadd(day , value , cast('2016-01-01' as date)) as dt
 FROM GENERATE_SERIES(0, DATEDIFF(DAY, '2016-01-01', '2021-12-31')); --from generate_series(0,2000,1)) T
 
 drop table if exits dimcus
-select 
+create table dimcus as 
+select
 abs(cast( hashbytes('sha2_256', concat(CustomerID,CustomerName)) as BIGINT )) skeycus
-,CustomerID ,CustomerName, ts start_Date,lead(ts) over (PARTITION by CustomerID,CustomerName order by ts asc ) end_date
-from LH.GBSS.Customer
+, CustomerID ,CustomerName , ts as start_date 
+, lead(ts) over ( PARTITION by CustomerID,CustomerName order by ts asc) as end_date from (
+					select distinct CustomerID ,CustomerName , ts 
+					from  LH.GBSS.Customer
+) T
+
 ------------Old logi c
 drop table GlobalSuperStore.DimCountry
 create table GlobalSuperStore.DimCountry as 
