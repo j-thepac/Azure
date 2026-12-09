@@ -181,10 +181,12 @@ company
 | where Ticker == "AIG"
 | summarize arg_max(ingestion_time(), *)
 
-SP
-| where Ticker == "HON"
-| project Time = ingestion_time(), Low
-| order by Time asc
+company
+| where Ticker == "AIG"
+| where ingestion_time() > ago(10m)
+| extend Time = ingestion_time()
+| summarize High = max(High) by bin(Time, 1m)
+| render timechart
 ```
 
 2.Bike
