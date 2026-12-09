@@ -90,13 +90,15 @@ select DISTINCT  [State] , [Country] , Market , Region
 from Lakehouse_3_11.GlobalSuperStore.[order] ) T
 --------------------
 
-drop table GlobalSuperStore.DimProduct
-create table GlobalSuperStore.DimProduct as 
-select ROW_NUMBER() over (order by ProductID ) as ProductKey, * ,1 as is_active
+create table dimprod as 
+SELECT
+cast( hashbytes('sha2_256' , concat( ProductID , ProductName )) as bigint) skeyprod
+,ProductID , ProductName , ts as start_date ,
+lead(ts) over ( PARTITION by  ProductID , ProductName order by ts asc) as end_date
 from (
-select DISTINCT  [ProductID] , [ProductName] , [Category], [Sub-Category]
-from Lakehouse_3_11.GlobalSuperStore.[order] ) T
-
+        select distinct ProductID , ProductName , ts 
+        from LH.GBSS.Orders) T
+--------------------------------
 drop table GlobalSuperStore.FactOrder
 create table GlobalSuperStore.FactOrder as 
 select 
