@@ -183,9 +183,11 @@ myBike
 | extend IsValid = isnotempty(BikepointID)
 | summarize  TotalRecords = count(), ValidRecords = countif(IsValid), InvalidRecords = countif(not(IsValid))
 
-myBike
-| summarize arg_max(ingestion_time(), *) by BikepointID
-| project BikepointID, No_Bikes, No_Empty_Docks
+bike
+| summarize arg_max(ingestion_time(),*) by BikepointID
+| project BikepointID , No_Bikes , No_Empty_Docks
+| order by BikepointID
+ 
 
 myBike
 | summarize arg_max(ingestion_time() , *) by BikepointID
