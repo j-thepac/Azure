@@ -22,7 +22,7 @@ Workspace > Predefined TaskFlow > Medallion
 
 Design : GetData > LH_Bronze_Silver > NB_Bronze_Silver > WH_Gold > NB_Gold > Visualise
 
-Stepes: 
+Steps: 
 1. Bronze
 	- Store: 	LH ( Files)  
 	- Compute:	 Source_to_Bronze_Pipeline > Copy Data > Http
@@ -52,69 +52,45 @@ from  (select DISTINCT CustomerID ,CustomerName , DateofBirth
      from Lakehouse.GlobalSuperStore.customer ) T	
 ```
 
-4. SCD 2 
+4. Star Schema
+``` 
+create table dimdate as 
+select cast( format(dt , 'yyyyMMdd') as int) skeydate , * from ( 
+select dateadd(day ,value , cast('2015-01-01' as date)) dt from generate_series(0,2000,1))T
+
+drop table if exists dimcus; 
+create TABLE dimcus as 
+select abs(cast( hashbytes('sha2_256', CustomerID) as bigint)) skeycus , CustomerID , CustomerName , ts 
+, cast(current_timestamp as date) _start , cast('2099-12-12' as date) _end
+from LH.GBSS.Customer 
+
+drop table if EXISTS dimprod ;  
+create table dimprod as
+ select  abs(cast( hashbytes('sha2_256', concat(ProductID , ProductName )) as bigint)) skeyprod , *
+ ,cast(current_timestamp as date) _start , cast('2099-12-12' as date) _end from (
+select ProductID , ProductName , min(ts) ts from  LH.GBSS.Orders 
+group by ProductID , ProductName ) T
+
+create table factorder as 
+select 
+	o.Sales
+	,o.Profit
+	,o.Country
+	,d.skeydate as skeyOrderDate
+	,c.skeycus 
+	,p.skeyprod
+	from LH.GBSS.Orders o 
+	left outer join dimdate d on format(o.OrderDate , 'yyyy-MM-dd') = d.dt
+	left join dimcus c on o.CustomerID = c.CustomerID 
+	left join dimprod p on o.ProductID=p.ProductID and o.ProductName = p.ProductName
+
 ```
+
+```
+###### Reference for ROW 
 DECLARE @mx INT = (SELECT MAX(CusKey) FROM WH.GSS.DimCustomer);
  insert into t 
 select *,@max_skey+row_number() over ...
-```
-
-
-5. Star Schema
-``` 
-CREATE SCHEMA GlobalSuperStore;
-
-drop table if EXISTS DimDate ; 
-create table DimDate as 
-select cast( format(dt,'yyyyMMdd') as Int) as SkeyDate ,* , 1 is_Active from (
-select 
-dateadd(day , value , cast('2016-01-01' as date)) as dt
-FROM GENERATE_SERIES(0, DATEDIFF(DAY, '2016-01-01', '2021-12-31')); --from generate_series(0,2000,1)) T
-
-drop table if exits dimcus
-create table dimcus as 
-select
-abs(cast( hashbytes('sha2_256', concat(CustomerID,CustomerName)) as BIGINT )) skeycus
-, CustomerID ,CustomerName , ts as start_date 
-, lead(ts) over ( PARTITION by CustomerID,CustomerName order by ts asc) as end_date from (
-					select distinct CustomerID ,CustomerName , ts 
-					from  LH.GBSS.Customer
-) T
-
-------------Old logi c
-drop table GlobalSuperStore.DimCountry
-create table GlobalSuperStore.DimCountry as 
-select ROW_NUMBER() over (order by Country) as countryKey, *,1 as is_active
- from (
-select DISTINCT  [State] , [Country] , Market , Region 
-from Lakehouse_3_11.GlobalSuperStore.[order] ) T
---------------------
-
-create table dimprod as 
-SELECT
-cast( hashbytes('sha2_256' , concat( ProductID , ProductName )) as bigint) skeyprod
-,ProductID , ProductName , ts as start_date ,
-lead(ts) over ( PARTITION by  ProductID , ProductName order by ts asc) as end_date
-from (
-        select distinct ProductID , ProductName , ts 
-        from LH.GBSS.Orders) T
---------------------------------
-drop table GlobalSuperStore.FactOrder
-create table GlobalSuperStore.FactOrder as 
-select 
-prd.ProductKey
-,ctry.countryKey
-,cust.CusKey
-,o.OrderID
-,o.Sales
-,o.Quantity
-,o.Profit
-,dd.SkeyDate
-from Lakehouse_3_11.GlobalSuperStore.[order] o
-left outer join GlobalSuperStore.DimCustomer cust on o.CustomerID=cust.CustomerID 
-left outer join GlobalSuperStore.DimCountry ctry on o.[State]=ctry.[State] and o.[Country]=ctry.[Country] and o.Market=ctry.Market and o.Region=ctry.Region 
-left outer join GlobalSuperStore.DimProduct prd on prd.[ProductID] = o.[ProductID] and  prd.[ProductName] = o.[ProductName]
- left join DimDate as dd on dd.dt = format( o.OrderDate , 'yyyy-MM-dd')
 ```
 
 ### Activity2 : Create PBI Dashboard
