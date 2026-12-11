@@ -57,20 +57,32 @@ from  (select DISTINCT CustomerID ,CustomerName , DateofBirth
 create table dimdate as 
 select cast( format(dt , 'yyyyMMdd') as int) skeydate , * from ( 
 select dateadd(day ,value , cast('2015-01-01' as date)) dt from generate_series(0,2000,1))T
-
-drop table if exists dimcus; 
-create TABLE dimcus as 
-select abs(cast( hashbytes('sha2_256', CustomerID) as bigint)) skeycus , CustomerID , CustomerName , ts 
-, cast(current_timestamp as date) _start , cast('2099-12-12' as date) _end
+--------------------------------------------
+drop table if EXISTS dimcus ; 
+create table dimcus as 
+select 
+    abs(cast ( hashbytes('sha2_256' , CustomerID ) as bigint) ) as skeycus
+    ,CustomerName
+    ,CustomerID
+    ,ts
+    ,cast( current_timestamp as datetime2(1)) as _start
+    ,cast( '2099-12-12' as datetime2(1)) as _end 
 from LH.GBSS.Customer 
-
-drop table if EXISTS dimprod ;  
-create table dimprod as
- select  abs(cast( hashbytes('sha2_256', concat(ProductID , ProductName )) as bigint)) skeyprod , *
- ,cast(current_timestamp as date) _start , cast('2099-12-12' as date) _end from (
-select ProductID , ProductName , min(ts) ts from  LH.GBSS.Orders 
-group by ProductID , ProductName ) T
-
+--------------------------------------------
+drop table if exists dimprod ; 
+CREATE table dimprod as 
+select 
+    abs(cast ( hashbytes('sha2_256' , concat(ProductID , ProductName) ) as bigint) ) as skeyprod
+    ,ProductID
+    ,ProductName
+    ,ts
+    ,cast( current_timestamp as datetime2(1)) as _start
+    ,cast( '2099-12-12' as datetime2(1)) as _end 
+from (
+    select ProductID , ProductName , min(ts) ts
+    from  LH.GBSS.Orders
+    group by ProductID , ProductName
+--------------------------------------------
 create table factorder as 
 select 
 	o.Sales
